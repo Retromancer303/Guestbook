@@ -1,15 +1,22 @@
+
 <?php
 
+// Build the SQLite file path relative to this script.
 $databasePath = __DIR__ . '/../data/guestbook.sqlite';
 
+// Open the database connection using PDO.
 $db = new PDO('sqlite:' . $databasePath);
 
+// Throw an exception when a database operation fails.
 $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+// Return query results as arrays keyed by column name.
 $db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
+// Enable foreign key checks for this SQLite connection.
 $db->exec('PRAGMA foreign_keys = ON');
 
+// Create the users table if needed. Usernames are unique and roles default to 'user'.
 $db->exec("
     CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -20,6 +27,7 @@ $db->exec("
     )
 ");
 
+// Create the messages table if needed. Each message belongs to an existing user.
 $db->exec("
     CREATE TABLE IF NOT EXISTS messages (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,6 +38,7 @@ $db->exec("
     )
 ");
 
+// Create the security logs table if needed. Events can be recorded without a user ID.
 $db->exec("
     CREATE TABLE IF NOT EXISTS security_logs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
