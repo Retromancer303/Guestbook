@@ -144,5 +144,18 @@ $messages = $query->fetchAll();
             <hr>
         </article>
     <?php endforeach; ?>
+
+        <h2>Custom greeting (for DOM XSS)</h2>
+    <p id="greeting"></p>
+
+    <script>
+        const greeting = decodeURIComponent(
+            window.location.hash.substring(1)
+        );
+
+        // Deliberately insecure: URL input is interpreted as HTML.
+        document.getElementById("greeting").innerHTML = greeting;
+    </script>
+
 </body>
 </html>
