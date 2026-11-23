@@ -1,4 +1,3 @@
-
 <?php
 
 // Build the SQLite file path relative to this script.
