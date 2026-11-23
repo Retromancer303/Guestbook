@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $search = trim($_GET['search'] ?? '');
 
-// Deliberately insecure: search input is joined directly into SQL.
+// Deliberately INSECURE: search input is joined directly into SQL.
 $sql = "SELECT messages.body, messages.created_at, users.username
         FROM messages
         JOIN users ON messages.user_id = users.id
@@ -114,7 +114,8 @@ $messages = $query->fetchAll();
     <?php if ($search !== ''): ?>
         <p>
             Results for:
-            <?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>
+            <!-- Deliberately INSECURE: search input is displayed as HTML. -->
+            <?= $search ?>
         </p>
     <?php endif; ?>
 
@@ -131,7 +132,8 @@ $messages = $query->fetchAll();
 
             <?php // Escape the message text before converting its line breaks to HTML. ?>
             <p>
-                <?= nl2br(htmlspecialchars($message['body'], ENT_QUOTES, 'UTF-8')) ?>
+                <!-- Deliberately INSECURE: stored message content is rendered as HTML. -->
+                <?= nl2br($message['body']) ?>
             </p>
 
             <small>
