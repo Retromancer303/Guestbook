@@ -22,8 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $user = $query->fetch();
 
-    // Check that the user exists and the password matches the stored hash.
-    if ($user && password_verify($password, $user['password_hash'])) {
+    // Deliberately INSECURE: compare against the stored plaintext password.
+    if ($user && $password === $user['password_hash']) {
         // Replace the session ID after login to help prevent session fixation.
         session_regenerate_id(true);
 

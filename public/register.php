@@ -28,8 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($query->fetch()) {
             $message = 'That username is already taken.';
         } else {
-            // Hash the password before saving the account.
-            $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+            // Deliberately INSECURE: store the original password without hashing.
+            $passwordHash = $password;
 
             // Save the username and password hash using a prepared statement.
             $query = $db->prepare(
