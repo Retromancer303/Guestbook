@@ -35,13 +35,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Join messages with their authors and show the newest messages first.
-$query = $db->query(
-    'SELECT messages.body, messages.created_at, users.username
-     FROM messages
-     JOIN users ON messages.user_id = users.id
-     ORDER BY messages.id DESC'
-);
+$search = trim($_GET['search'] ?? '');
+
+// Deliberately insecure: search input is joined directly into SQL.
+$sql = "SELECT messages.body, messages.created_at, users.username
+        FROM messages
+        JOIN users ON messages.user_id = users.id
+        WHERE messages.body LIKE '%" . $search . "%'
+        ORDER BY messages.id DESC";
+
+$query = $db->query($sql);
 
 $messages = $query->fetchAll();
 ?>
@@ -92,6 +95,28 @@ $messages = $query->fetchAll();
     </form>
 
     <h2>Messages</h2>
+
+    <form action="index.php" method="get">
+    <label for="search">Search messages:</label>
+
+    <input
+        type="text"
+        id="search"
+        name="search"
+        value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
+    >
+
+    <button type="submit">Search</button>
+
+    <a href="index.php">Clear search</a>
+    </form>
+
+    <?php if ($search !== ''): ?>
+        <p>
+            Results for:
+            <?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>
+        </p>
+    <?php endif; ?>
 
     <?php if (empty($messages)): ?>
         <p>No messages yet.</p>
