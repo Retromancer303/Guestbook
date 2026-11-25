@@ -37,12 +37,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $search = trim($_GET['search'] ?? '');
 
-// Deliberately INSECURE: search input is joined directly into SQL.
-$sql = "SELECT messages.body, messages.created_at, users.username
-        FROM messages
-        JOIN users ON messages.user_id = users.id
-        WHERE messages.body LIKE '%" . $search . "%'
-        ORDER BY messages.id DESC";
+// SECURED: Keep search input separate from SQL instructions.
+$query = $db->prepare(
+    'SELECT messages.body, messages.created_at, users.username
+     FROM messages
+     JOIN users ON messages.user_id = users.id
+     WHERE messages.body LIKE ?
+     ORDER BY messages.id DESC'
+);
 
 $query = $db->query($sql);
 
