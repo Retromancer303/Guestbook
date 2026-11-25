@@ -147,16 +147,23 @@ $messages = $query->fetchAll();
         </article>
     <?php endforeach; ?>
 
-        <h2>Custom greeting (for DOM XSS)</h2>
+    <h2>Custom greeting</h2>
     <p id="greeting"></p>
 
     <script>
-        const greeting = decodeURIComponent(
-            window.location.hash.substring(1)
-        );
+        //SECURED: URL inputs are stored as plain text.
+        const fragment = window.location.hash.substring(1);
+        let greeting = fragment;
 
-        // Deliberately insecure: URL input is interpreted as HTML.
-        document.getElementById("greeting").innerHTML = greeting;
+        // Handle malformed URL encoding without breaking the greeting.
+        try {
+            greeting = decodeURIComponent(fragment);
+        } catch {
+            greeting = fragment;
+        }
+
+        // Display URL input as plain text.
+        document.getElementById("greeting").textContent = greeting;
     </script>
 
 </body>
