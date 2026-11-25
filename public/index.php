@@ -134,8 +134,8 @@ $messages = $query->fetchAll();
 
             <?php // Escape the message text before converting its line breaks to HTML. ?>
             <p>
-                <!-- Deliberately INSECURE: stored message content is rendered as HTML. -->
-                <?= nl2br($message['body']) ?>
+                <!--SECURED: Search input is no longer stored as HTML -->
+                <?= nl2br(htmlspecialchars($message['body'], ENT_QUOTES, 'UTF-8')) ?>
             </p>
 
             <small>
