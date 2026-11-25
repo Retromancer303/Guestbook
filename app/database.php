@@ -1,7 +1,7 @@
 <?php
 
-// Build the SQLite file path relative to this script.
-$databasePath = __DIR__ . '/../data/guestbook.sqlite';
+// Build the path to the INSECURE SQLite database file.
+$databasePath = __DIR__ . '/../data/guestbook-insecure.sqlite';
 
 // Open the database connection using PDO.
 $db = new PDO('sqlite:' . $databasePath);

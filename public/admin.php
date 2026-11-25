@@ -22,8 +22,14 @@ $query->execute([$_SESSION['user_id']]);
 
 $user = $query->fetch();
 
-// Only administrators can continue.
+// Only administrators can continue. Record denied access.
 if (!$user || $user['role'] !== 'admin') {
+    logEvent(
+        $db,
+        'admin_access_denied',
+        $user ? (int) $_SESSION['user_id'] : null
+    );
+
     http_response_code(403);
     exit('Access denied. Administrators only.');
 }
@@ -45,12 +51,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $query->execute([$messageId]);
 
-        // Log the deletion only if a message was actually removed.
+                // Log the deletion only if a message was actually removed.
         if ($query->rowCount() > 0) {
             logEvent($db, 'message_deleted', (int) $_SESSION['user_id']);
         }
-        
-    }
+        } else {
+            // Record an invalid ID without logging the submitted value.
+            logEvent(
+                $db,
+                'delete_input_rejected',
+                (int) $_SESSION['user_id']
+            );
+        }
 
     // Redirect so refreshing the page does not repeat the form submission.
     header('Location: admin.php');
@@ -79,6 +91,34 @@ $query = $db->query(
 );
 
 $logs = $query->fetchAll();
+
+// Count security events from the last 15 minutes.
+$counts = [
+    'login_failed' => 0,
+    'message_rejected' => 0,
+    'admin_access_denied' => 0,
+    'delete_input_rejected' => 0
+];
+
+$query = $db->query(
+    "SELECT event, COUNT(*) AS total
+     FROM security_logs
+     WHERE created_at >= datetime('now', '-15 minutes')
+     GROUP BY event"
+);
+
+foreach ($query->fetchAll() as $row) {
+    if (array_key_exists($row['event'], $counts)) {
+        $counts[$row['event']] = (int) $row['total'];
+    }
+}
+
+// Demonstration thresholds that prompt administrator review.
+$needsReview =
+    $counts['login_failed'] >= 5 ||
+    $counts['message_rejected'] >= 5 ||
+    $counts['admin_access_denied'] >= 1 ||
+    $counts['delete_input_rejected'] >= 1;
 ?>
 
 <!DOCTYPE html>
@@ -124,6 +164,25 @@ $logs = $query->fetchAll();
             <hr>
         </article>
     <?php endforeach; ?>
+
+    <h2>Security monitoring</h2>
+
+    <p>Events in the last 15 minutes. Refresh to update.</p>
+
+    <ul>
+        <li>Failed logins: <?= $counts['login_failed'] ?></li>
+        <li>Rejected messages: <?= $counts['message_rejected'] ?></li>
+        <li>Denied admin access: <?= $counts['admin_access_denied'] ?></li>
+        <li>Invalid deletion requests: <?= $counts['delete_input_rejected'] ?></li>
+    </ul>
+
+    <?php if ($needsReview): ?>
+        <p role="alert">
+            Security activity requires review. Check the events below.
+        </p>
+    <?php else: ?>
+        <p>No monitoring thresholds reached.</p>
+    <?php endif; ?>
 
     <h2>Recent security events</h2>
 

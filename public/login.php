@@ -5,6 +5,7 @@ session_start();
 
 // Load the database connection.
 require __DIR__ . '/../app/database.php';
+require __DIR__ . '/../app/logger.php';
 
 $message = '';
 
@@ -22,20 +23,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $user = $query->fetch();
 
-    // Check that the user exists and the password matches the stored hash.
+    // SECURED: Check the submitted password against the stored password hash.
     if ($user && password_verify($password, $user['password_hash'])) {
-        // Replace the session ID after login to help prevent session fixation.
+        // Replace the session ID to help prevent session fixation.
         session_regenerate_id(true);
 
-        // Store the user's details so other pages can recognise them.
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
 
-        // Send the user to the guestbook and stop running this page.
+        // Record the successful login without storing the password.
+        logEvent($db, 'login_success', (int) $user['id']);
+
         header('Location: index.php');
         exit;
     } else {
-        // Use the same error for an unknown username and an incorrect password.
+        // Record the failed login. Unknown users have a NULL user ID.
+        logEvent(
+            $db,
+            'login_failed',
+            $user ? (int) $user['id'] : null
+        );
+
+        // Keep the same error for unknown users and incorrect passwords.
         $message = 'Invalid username or password.';
     }
 }

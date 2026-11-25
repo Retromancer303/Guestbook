@@ -4,6 +4,7 @@
 session_start();
 
 require __DIR__ . '/../app/database.php';
+require __DIR__ . '/../app/logger.php';
 
 // Send visitors to the login page if they are not signed in.
 if (!isset($_SESSION['user_id'])) {
@@ -20,6 +21,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Reject empty messages and messages longer than 1000 bytes.
     if ($body === '' || strlen($body) > 1000) {
+        logEvent(
+            $db,
+            'message_rejected',
+            (int) $_SESSION['user_id']
+        );
+
         $error = 'Enter a message between 1 and 1000 bytes.';
     } else {
         // Use a prepared statement to pass the user ID and message as data.
