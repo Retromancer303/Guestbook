@@ -35,13 +35,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Join messages with their authors and show the newest messages first.
-$query = $db->query(
-    'SELECT messages.body, messages.created_at, users.username
-     FROM messages
-     JOIN users ON messages.user_id = users.id
-     ORDER BY messages.id DESC'
-);
+$search = trim($_GET['search'] ?? '');
+
+// Deliberately INSECURE: search input is joined directly into SQL.
+$sql = "SELECT messages.body, messages.created_at, users.username
+        FROM messages
+        JOIN users ON messages.user_id = users.id
+        WHERE messages.body LIKE '%" . $search . "%'
+        ORDER BY messages.id DESC";
+
+$query = $db->query($sql);
 
 $messages = $query->fetchAll();
 ?>
@@ -93,6 +96,29 @@ $messages = $query->fetchAll();
 
     <h2>Messages</h2>
 
+    <form action="index.php" method="get">
+    <label for="search">Search messages:</label>
+
+    <input
+        type="text"
+        id="search"
+        name="search"
+        value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
+    >
+
+    <button type="submit">Search</button>
+
+    <a href="index.php">Clear search</a>
+    </form>
+
+    <!-- SECURED: Search phrase is displayed as text instead of HTML-->
+    <?php if ($search !== ''): ?>
+        <p>
+            Results for:
+            <?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>
+        </p>
+    <?php endif; ?>
+
     <?php if (empty($messages)): ?>
         <p>No messages yet.</p>
     <?php endif; ?>
@@ -106,7 +132,8 @@ $messages = $query->fetchAll();
 
             <?php // Escape the message text before converting its line breaks to HTML. ?>
             <p>
-                <?= nl2br(htmlspecialchars($message['body'], ENT_QUOTES, 'UTF-8')) ?>
+                <!-- Deliberately INSECURE: stored message content is rendered as HTML. -->
+                <?= nl2br($message['body']) ?>
             </p>
 
             <small>
@@ -117,5 +144,18 @@ $messages = $query->fetchAll();
             <hr>
         </article>
     <?php endforeach; ?>
+
+        <h2>Custom greeting (for DOM XSS)</h2>
+    <p id="greeting"></p>
+
+    <script>
+        const greeting = decodeURIComponent(
+            window.location.hash.substring(1)
+        );
+
+        // Deliberately insecure: URL input is interpreted as HTML.
+        document.getElementById("greeting").innerHTML = greeting;
+    </script>
+
 </body>
 </html>
