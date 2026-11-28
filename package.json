@@ -1,0 +1,21 @@
+{
+  "name": "guestbook-clone---secure",
+  "version": "1.0.0",
+  "description": "A simple PHP and SQLite guestbook developed for the Secure Application Programming major project. The project compares insecure and secure implementations of the same application.",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Retromancer303/Guestbook.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Retromancer303/Guestbook/issues"
+  },
+  "homepage": "https://github.com/Retromancer303/Guestbook#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11"
+  }
+}

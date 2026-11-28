@@ -53,7 +53,7 @@ $query = $db->prepare(
      ORDER BY messages.id DESC'
 );
 
-$query = $db->query($sql);
+$query->execute(['%' . $search . '%']);
 
 $messages = $query->fetchAll();
 ?>
