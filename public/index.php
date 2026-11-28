@@ -145,7 +145,7 @@ $messages = $query->fetchAll();
         </article>
     <?php endforeach; ?>
 
-    <h2>Custom greeting (for DOM XSS)</h2>
+        <h2>Custom greeting (for DOM XSS)</h2>
     <p id="greeting"></p>
 
     <script>
